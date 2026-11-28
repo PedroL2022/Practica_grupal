@@ -1,17 +1,7 @@
 <?php
-// Lee los comentarios de comentarios.txt (una línea = nombre|fecha|comentario)
-// Los guarda guardar.php
-$archivo = __DIR__ . '/comentarios.txt';
-$comentarios = [];
-if (file_exists($archivo)) {
-    foreach (file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $linea) {
-        $partes = explode('|', $linea, 3);
-        if (count($partes) === 3) {
-            $comentarios[] = ['nombre' => $partes[0], 'fecha' => $partes[1], 'comentario' => $partes[2]];
-        }
-    }
-}
-$comentarios = array_reverse($comentarios); // los más nuevos primero
+// La lectura y visualización de comentarios está en leer_comentarios.php
+require_once __DIR__ . '/leer_comentarios.php';
+$comentarios = leerComentarios(__DIR__ . '/comentarios.txt');
 $total = count($comentarios);
 ?>
 <!DOCTYPE html>
@@ -95,19 +85,7 @@ $total = count($comentarios);
                     <span class="contador"><?= $total ?> comentario<?= $total === 1 ? '' : 's' ?></span>
                     <h2 class="h4 fw-bold mb-3" id="comentarios">Comentarios recibidos</h2>
 
-                    <?php if ($total === 0): ?>
-                        <div class="alert alert-secondary">Aún no hay comentarios. ¡Sé el primero en opinar!</div>
-                    <?php endif; ?>
-
-                    <?php foreach ($comentarios as $c): ?>
-                        <div class="comentario mb-4">
-                            <div class="autor">
-                                <?= htmlspecialchars($c['nombre']) ?>
-                                <small class="text-muted ms-2"><?= htmlspecialchars($c['fecha']) ?></small>
-                            </div>
-                            <div class="alert alert-success mb-0"><?= nl2br(htmlspecialchars($c['comentario'])) ?></div>
-                        </div>
-                    <?php endforeach; ?>
+                    <?php mostrarComentarios($comentarios); ?>
 
                 </div>
             </section>
