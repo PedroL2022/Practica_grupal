@@ -33,23 +33,12 @@ $total = count($comentarios);
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
                         <li class="nav-item"><a class="nav-link active" aria-current="page" href="index.php">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#!">Tiendas</a></li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorías</a>
-                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                <li><a class="dropdown-item" href="#!">Todas</a></li>
-                                <li><hr class="dropdown-divider" /></li>
-                                <li><a class="dropdown-item" href="#!">Populares</a></li>
-                                <li><a class="dropdown-item" href="#!">Nuevas</a></li>
-                            </ul>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="#!">Ofertas</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#contacto">Contactos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
                     </ul>
                     <a class="btn btn-outline-dark btn-comentarios" href="#comentarios">
                         <i class="bi-chat-dots-fill me-1"></i>
                         Comentarios
-                        <span class="badge bg-dark text-white ms-1 rounded-pill"><?= $total ?></span>
+                        <span class="badge bg-dark text-white ms-1 rounded-pill" id="badgeComentarios"><?= $total ?></span>
                     </a>
                 </div>
             </div>
@@ -70,7 +59,7 @@ $total = count($comentarios);
             <section class="py-5">
                 <div class="container px-4 px-lg-5">
 
-                    <form action="guardar.php" method="POST">
+                    <form action="guardar.php" method="POST" id="formComentario">
                         <div class="mb-3">
                             <label for="nombre" class="form-label fw-bold">Su nombre</label>
                             <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Su nombre" maxlength="50" required />
@@ -82,10 +71,12 @@ $total = count($comentarios);
                         <button type="submit" class="btn btn-primary">Enviar</button>
                     </form>
 
-                    <span class="contador"><?= $total ?> comentario<?= $total === 1 ? '' : 's' ?></span>
+                    <span class="contador" id="contadorComentarios"><?= $total ?> comentario<?= $total === 1 ? '' : 's' ?></span>
                     <h2 class="h4 fw-bold mb-3" id="comentarios">Comentarios recibidos</h2>
 
-                    <?php mostrarComentarios($comentarios); ?>
+                    <div id="listaComentarios">
+                        <?php mostrarComentarios($comentarios); ?>
+                    </div>
 
                 </div>
             </section>
@@ -109,9 +100,8 @@ $total = count($comentarios);
                         <h6>Enlaces</h6>
                         <ul class="list-unstyled">
                             <li><a href="index.php">Inicio</a></li>
-                            <li><a href="#!">Tiendas</a></li>
-                            <li><a href="#!">Categorías</a></li>
-                            <li><a href="#!">Ofertas</a></li>
+                            <li><a href="#comentarios">Comentarios</a></li>
+                            <li><a href="#contacto">Contacto</a></li>
                         </ul>
                     </div>
                     <div class="col-6 col-lg-4">
@@ -135,5 +125,7 @@ $total = count($comentarios);
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
         <!-- Core theme JS-->
         <script src="js/scripts.js"></script>
+        <!-- JS del proyecto: validación y actualización automática -->
+        <script src="js/app.js"></script>
     </body>
 </html>

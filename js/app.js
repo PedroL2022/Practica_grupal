@@ -1,18 +1,20 @@
-// Integrante 2: validación y contador (frontend)
+// Frontend: validación del formulario, contador de caracteres
+// y actualización automática de los comentarios.
 
-// Ids acordados con el Integrante 1 (cámbialos si son distintos)
 const ID_FORM = "formComentario";
 const ID_NOMBRE = "nombre";
 const ID_COMENTARIO = "comentario";
 const ID_CONTADOR = "contadorComentarios";
+const ID_BADGE = "badgeComentarios";
 const ID_LISTA = "listaComentarios";
 
-// Archivos PHP acordados con los Integrantes 3 y 4
-const URL_GUARDAR = "guardar.php";
 const URL_LEER = "leer.php";
+const INTERVALO_ACTUALIZACION = 10000; // cada 10 segundos
 
 const MAX_NOMBRE = 50;
 const MAX_COMENTARIO = 500;
+
+let ultimoContenido = null; // evita repintar si no hay cambios
 
 function escaparHTML(texto) {
     const div = document.createElement("div");
@@ -25,7 +27,7 @@ function mostrarError(mensaje) {
     if (!aviso) {
         aviso = document.createElement("div");
         aviso.id = "avisoError";
-        aviso.className = "alert alert-danger mt-2";
+        aviso.className = "alert alert-danger mt-3 mb-0";
         document.getElementById(ID_FORM).appendChild(aviso);
     }
     aviso.textContent = mensaje;
@@ -57,63 +59,59 @@ function actualizarContador(total) {
     if (contador) {
         contador.textContent = total + (total === 1 ? " comentario" : " comentarios");
     }
+    const badge = document.getElementById(ID_BADGE);
+    if (badge) badge.textContent = total;
 }
 
 function pintarComentarios(comentarios) {
     const lista = document.getElementById(ID_LISTA);
     if (!lista) return;
-    lista.innerHTML = comentarios.map(c => `
-        <div class="mb-3">
-            <div>${escaparHTML(c.nombre)}</div>
-            <div class="p-3 rounded" style="background:#dff0d8;color:#3c763d;">${escaparHTML(c.comentario)}</div>
-        </div>
-    `).join("");
+
+    if (comentarios.length === 0) {
+        lista.innerHTML = '<div class="alert alert-secondary">Aún no hay comentarios. ¡Sé el primero en opinar!</div>';
+    } else {
+        lista.innerHTML = comentarios.map(c => `
+            <div class="comentario mb-4">
+                <div class="autor">${escaparHTML(c.nombre)}<small class="text-muted ms-2">${escaparHTML(c.fecha)}</small></div>
+                <div class="alert alert-success mb-0">${escaparHTML(c.comentario)}</div>
+            </div>
+        `).join("");
+    }
     actualizarContador(comentarios.length);
 }
 
 async function cargarComentarios() {
+    if (document.hidden) return; // no consulta si la pestaña no se está viendo
     try {
-        const respuesta = await fetch(URL_LEER);
+        // el parámetro "t" evita que el navegador use una copia guardada
+        const respuesta = await fetch(URL_LEER + "?t=" + Date.now(), { cache: "no-store" });
         if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
-        const comentarios = await respuesta.json();
-        pintarComentarios(comentarios);
+        const texto = await respuesta.text();
+        if (texto === ultimoContenido) return; // nada nuevo
+        ultimoContenido = texto;
+        pintarComentarios(JSON.parse(texto));
     } catch (error) {
-        console.error("No se pudieron cargar los comentarios:", error);
+        console.error("No se pudieron actualizar los comentarios:", error);
     }
 }
 
-async function enviarComentario(evento) {
-    evento.preventDefault();
+// Valida antes de enviar. Si todo está bien, el formulario se envía normal
+// (guardar.php) y la página se recarga mostrando el comentario nuevo.
+function validarAntesDeEnviar(evento) {
     limpiarError();
+    const nombre = document.getElementById(ID_NOMBRE).value;
+    const comentario = document.getElementById(ID_COMENTARIO).value;
 
-    const inputNombre = document.getElementById(ID_NOMBRE);
-    const inputComentario = document.getElementById(ID_COMENTARIO);
-
-    const mensajeError = validar(inputNombre.value, inputComentario.value);
+    const mensajeError = validar(nombre, comentario);
     if (mensajeError) {
+        evento.preventDefault();
         mostrarError(mensajeError);
-        return;
-    }
-
-    const datos = new FormData();
-    datos.append("nombre", inputNombre.value.trim());
-    datos.append("comentario", inputComentario.value.trim());
-
-    try {
-        const respuesta = await fetch(URL_GUARDAR, { method: "POST", body: datos });
-        if (!respuesta.ok) throw new Error("HTTP " + respuesta.status);
-        inputNombre.value = "";
-        inputComentario.value = "";
-        await cargarComentarios();
-    } catch (error) {
-        mostrarError("No se pudo enviar el comentario. Intenta de nuevo.");
-        console.error(error);
     }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
     const formulario = document.getElementById(ID_FORM);
-    if (formulario) formulario.addEventListener("submit", enviarComentario);
+    if (formulario) formulario.addEventListener("submit", validarAntesDeEnviar);
 
     const comentario = document.getElementById(ID_COMENTARIO);
     if (comentario) {
@@ -131,5 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Actualización automática: los comentarios de otras personas aparecen solos
     cargarComentarios();
+    setInterval(cargarComentarios, INTERVALO_ACTUALIZACION);
 });
