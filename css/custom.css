@@ -1,0 +1,70 @@
+/* Ajustes sobre la plantilla Shop Homepage. Se carga DESPUÉS de styles.css */
+:root {
+  --acento: #c8102e;
+  --oscuro: #1f2437;
+}
+
+body { font-family: 'Montserrat', system-ui, sans-serif; }
+
+/* ---------- NAV ---------- */
+.nav-main {
+  border-bottom: 1px solid #e8e8ee;
+  box-shadow: 0 2px 10px rgba(31, 36, 55, .06);
+  padding: .8rem 0;
+}
+.nav-main .navbar-brand { font-weight: 700; color: var(--oscuro); font-size: 1.3rem; }
+.nav-main .navbar-brand i,
+.nav-main .navbar-brand span { color: var(--acento); }
+.nav-main .nav-link {
+  color: var(--oscuro);
+  font-weight: 500;
+  margin-right: .9rem;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.nav-main .nav-link:hover,
+.nav-main .nav-link.active {
+  color: var(--acento);
+  border-bottom-color: var(--acento);
+}
+.nav-main .dropdown-menu { border: 0; box-shadow: 0 8px 24px rgba(31, 36, 55, .12); }
+.nav-main .dropdown-item:active { background: var(--acento); }
+.btn-comentarios:hover { background: var(--acento); border-color: var(--acento); }
+
+/* ---------- COMENTARIOS ---------- */
+.contador {
+  display: inline-block;
+  background: #e9e9ee;
+  border-radius: 6px;
+  padding: .55rem 1rem;
+  margin: 1.5rem 0 .6rem;
+}
+.comentario .autor { font-weight: 500; margin-bottom: .3rem; }
+.comentario .alert-success { padding: 1.1rem 1.4rem; word-wrap: break-word; }
+
+/* ---------- FOOTER ---------- */
+.footer-main {
+  background: var(--oscuro);
+  color: #c4c9db;
+  padding: 3.5rem 0 1.5rem;
+  border-top: 4px solid var(--acento);
+}
+.footer-main h5, .footer-main h6 { color: #fff; font-weight: 700; }
+.footer-brand i, .footer-brand span { color: var(--acento); }
+.footer-main a { color: #c4c9db; text-decoration: none; transition: color .2s; }
+.footer-main a:hover { color: #fff; }
+.footer-main li { margin-bottom: .45rem; }
+.footer-main hr { border-color: #3a4160; opacity: 1; margin: 2rem 0 1.2rem; }
+.footer-main .copy { font-size: .85rem; text-align: center; }
+.footer-main .redes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-right: .5rem;
+  border-radius: 50%;
+  background: #2c3350;
+  color: #fff;
+}
+.footer-main .redes a:hover { background: var(--acento); }
